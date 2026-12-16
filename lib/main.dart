@@ -50,8 +50,9 @@ class MyApp extends StatelessWidget {
       providers: [
         Provider(create: (context) => ConfigController()),
         Provider(
-          create: (context) => HKOWarningsProvider(Uri.parse(dotenv.env['warningsUrl']!),
-              dotenv.env['hkoTyphoonUrl']!, dotenv.env['hkoTyphoonBase']!),
+          create: (context) => HKOWarningsProvider(
+              Uri.parse(dotenv.env['warningsUrl']!),
+              dotenv.env['hkoTyphoonBase']!),
         ),
         Provider(
           create: (context) => AQIProvider(Uri.parse(dotenv.env['aqiUrl']!)),
@@ -63,7 +64,8 @@ class MyApp extends StatelessWidget {
             title: 'app.cyrilng.com',
             theme: ThemeData(
                 colorScheme: ColorScheme.fromSwatch(
-                    primarySwatch: Colors.deepPurple, brightness: Brightness.light),
+                    primarySwatch: Colors.deepPurple,
+                    brightness: Brightness.light),
                 useMaterial3: true),
             initialRoute: '/dashboard',
             routes: appRoutes,
@@ -108,7 +110,8 @@ class _DashboardState extends State<Dashboard> {
                 builder: (BuildContext context) {
                   final qrController = TextEditingController();
                   qrController.text = 'https://app.cyrilng.com/';
-                  final ValueNotifier<String> textValue = ValueNotifier<String>(qrController.text);
+                  final ValueNotifier<String> textValue =
+                      ValueNotifier<String>(qrController.text);
                   return AlertDialog(
                     title: TextField(
                       decoration: const InputDecoration(
@@ -120,7 +123,8 @@ class _DashboardState extends State<Dashboard> {
                     ),
                     content: ValueListenableBuilder(
                       valueListenable: textValue,
-                      builder: (BuildContext context, String value, Widget? child) {
+                      builder:
+                          (BuildContext context, String value, Widget? child) {
                         return SizedBox(
                           height: 300,
                           width: 300,

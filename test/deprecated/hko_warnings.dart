@@ -6,8 +6,8 @@ import 'package:chilicizz/HKO/typhoon/hko_typhoon_track.dart';
 import 'package:chilicizz/HKO/typhoon_model.dart';
 import 'package:chilicizz/HKO/warnings/hko_warnings_list.dart';
 import 'package:chilicizz/common.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:chilicizz/HKO/warnings_model.dart';
@@ -59,7 +59,8 @@ class _HKOWarningsState extends State<HKOWarnings> {
   Future<List<WarningInformation>> dummyWarnings() async {
     List<WarningInformation> warnings = [];
     warnings.addAll(warningStringMap.keys
-        .map((key) => WarningInformation(key, null, ["This is an example warning"], DateTime.now()))
+        .map((key) => WarningInformation(
+            key, null, ["This is an example warning"], DateTime.now()))
         .toList());
     return warnings;
   }
@@ -91,7 +92,8 @@ class _HKOWarningsState extends State<HKOWarnings> {
           child: FutureBuilder<List<WarningInformation>>(
             future: futureWarnings,
             initialData: const [],
-            builder: (BuildContext context, AsyncSnapshot<List<WarningInformation>> snapshot) {
+            builder: (BuildContext context,
+                AsyncSnapshot<List<WarningInformation>> snapshot) {
               switch (snapshot.connectionState) {
                 case ConnectionState.waiting:
                   return const LoadingListView();
@@ -108,7 +110,8 @@ class _HKOWarningsState extends State<HKOWarnings> {
                                 leading: const CircleAvatar(
                                   child: Icon(Icons.done),
                                 ),
-                                title: const Text("No weather warnings in force"),
+                                title:
+                                    const Text("No weather warnings in force"),
                                 subtitle: buildLastTick(lastTick),
                               ),
                             ],
@@ -143,7 +146,8 @@ class _HKOTyphoonTabState extends State<HKOTyphoonTab> {
 
   Future<void> refresh({Timer? t}) async {
     setState(() {
-      futureTyphoons = TyphoonHttpClient.fetchTyphoonFeed(dotenv.env['hkoTyphoonUrl']!);
+      futureTyphoons = TyphoonHttpClientJson(dotenv.env['hkoTyphoonBase']!)
+          .fetchTyphoonFeed();
       lastTick = DateTime.now();
     });
   }
@@ -156,7 +160,8 @@ class _HKOTyphoonTabState extends State<HKOTyphoonTab> {
           onRefresh: refresh,
           child: FutureBuilder(
             future: futureTyphoons,
-            builder: (BuildContext context, AsyncSnapshot<List<Typhoon>> snapshot) {
+            builder:
+                (BuildContext context, AsyncSnapshot<List<Typhoon>> snapshot) {
               switch (snapshot.connectionState) {
                 case ConnectionState.waiting:
                   return const LoadingListView();
@@ -186,13 +191,17 @@ class TyphoonTile extends StatelessWidget {
   final bool expanded;
 
   const TyphoonTile(
-      {super.key, required this.typhoon, required this.lastTick, this.expanded = false});
+      {super.key,
+      required this.typhoon,
+      required this.lastTick,
+      this.expanded = false});
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
       initialData: null,
-      future: typhoon.getTyphoonTrack(),
+      future: TyphoonHttpClientJson(dotenv.env['hkoTyphoonBase']!)
+          .fetchTyphoonTrack("${typhoon.id}"),
       builder: (BuildContext context, AsyncSnapshot<TyphoonTrack?> snapshot) {
         switch (snapshot.connectionState) {
           case ConnectionState.waiting:
@@ -214,9 +223,10 @@ class TyphoonTile extends StatelessWidget {
             } else {
               if (snapshot.data != null) {
                 final TyphoonTrack track = snapshot.data!;
-                final double distKm =
-                    haversineCalc.as(LengthUnit.Kilometer, hkLatLng, track.current.getLatLng());
-                final String currentDistance = !distKm.isNaN ? '| distance $distKm km' : "";
+                final double distKm = haversineCalc.as(
+                    LengthUnit.Kilometer, hkLatLng, track.current.getLatLng());
+                final String currentDistance =
+                    !distKm.isNaN ? '| distance $distKm km' : "";
                 final String maxWindSpeed = !track.current.maximumWind!.isNaN
                     ? '| max winds up to ${track.current.maximumWind} km/h'
                     : "";
@@ -242,7 +252,8 @@ class TyphoonTile extends StatelessWidget {
                   children: [
                     SizedBox(
                       height: 500,
-                      child: HKOTyphoonTrackWidget(snapshot.data!, dotenv.env['mapTileUrl']),
+                      child: HKOTyphoonTrackWidget(
+                          snapshot.data!, dotenv.env['mapTileUrl']),
                     ),
                     ListTile(
                       subtitle: Center(
@@ -254,7 +265,8 @@ class TyphoonTile extends StatelessWidget {
                         alignment: WrapAlignment.spaceEvenly,
                         runSpacing: 1,
                         crossAxisAlignment: WrapCrossAlignment.start,
-                        children: TyphoonClass.typhoonClasses.map((typhoonClass) {
+                        children:
+                            TyphoonClass.typhoonClasses.map((typhoonClass) {
                           return Chip(
                             label: Tooltip(
                               message:
@@ -266,8 +278,10 @@ class TyphoonTile extends StatelessWidget {
                                   : Text(typhoonClass.name),
                             ),
                             avatar: CircleAvatar(
-                              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                              child: Icon(Icons.storm, color: typhoonClass.color),
+                              backgroundColor:
+                                  Theme.of(context).scaffoldBackgroundColor,
+                              child:
+                                  Icon(Icons.storm, color: typhoonClass.color),
                             ),
                           );
                         }).toList(),
@@ -279,7 +293,8 @@ class TyphoonTile extends StatelessWidget {
                 debugPrint(snapshot.error?.toString());
                 return ListTile(
                   leading: Tooltip(
-                    message: "Failed to load typhoon track data: ${snapshot.error?.toString()}",
+                    message:
+                        "Failed to load typhoon track data: ${snapshot.error?.toString()}",
                     child: const CircleAvatar(
                       child: Icon(Icons.error_outline),
                     ),

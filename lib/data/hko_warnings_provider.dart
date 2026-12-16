@@ -21,7 +21,8 @@ class TyphoonTrackNotifier extends ChangeNotifier {
 
 // Extracts warnings from the HKO feed JSON
 class HKOWarningsProvider {
-  final ValueNotifier<List<WarningInformation>?> hkoWeatherWarnings = ValueNotifier(null);
+  final ValueNotifier<List<WarningInformation>?> hkoWeatherWarnings =
+      ValueNotifier(null);
   final ValueNotifier<List<Typhoon>?> hkoTyphoons = ValueNotifier(null);
   final TyphoonTrackNotifier typhoonTracks = TyphoonTrackNotifier();
   final TyphoonHttpClientJson typhoonHttpClient;
@@ -33,14 +34,13 @@ class HKOWarningsProvider {
   DateTime lastTick = DateTime.now();
 
   final Uri hkoWarningsURL;
-  final String hkoTyphoonURL;
   final String typhoonBaseUrl;
 
   WebSocketChannel? _channel;
   int _reconnectAttempts = 0;
   bool _disposed = false;
 
-  HKOWarningsProvider(this.hkoWarningsURL, this.hkoTyphoonURL, this.typhoonBaseUrl)
+  HKOWarningsProvider(this.hkoWarningsURL, this.typhoonBaseUrl)
       : typhoonHttpClient = TyphoonHttpClientJson(typhoonBaseUrl) {
     _connect();
     refreshTyphoons();
@@ -48,7 +48,8 @@ class HKOWarningsProvider {
 
   void _connect() {
     if (_disposed) return;
-    debugPrint('HkoWarningsProvider connecting to WebSocket to $hkoWarningsURL...');
+    debugPrint(
+        'HkoWarningsProvider connecting to WebSocket to $hkoWarningsURL...');
 
     try {
       _channel = WebSocketChannel.connect(hkoWarningsURL);
@@ -56,7 +57,8 @@ class HKOWarningsProvider {
       // Mark as connected immediately to allow sending messages
       isConnected.value = true;
       connectionError.value = null;
-      debugPrint('HkoWarningsProvider WebSocket connected, listening for messages...');
+      debugPrint(
+          'HkoWarningsProvider WebSocket connected, listening for messages...');
 
       _channel!.stream.listen(
         (message) {
@@ -75,7 +77,8 @@ class HKOWarningsProvider {
           _reconnect();
         },
         onDone: () {
-          debugPrint('HkoWarningsProvider WebSocket connection closed by server');
+          debugPrint(
+              'HkoWarningsProvider WebSocket connection closed by server');
           if (isConnected.value) {
             isConnected.value = false;
             connectionError.value = 'Connection closed';
@@ -100,7 +103,8 @@ class HKOWarningsProvider {
 
     // Cap the delay to max 60 seconds for better stability on mobile
     final maxDelay = Duration(seconds: 60);
-    var calculatedDelay = Duration(milliseconds: 500 * (1 << _reconnectAttempts));
+    var calculatedDelay =
+        Duration(milliseconds: 500 * (1 << _reconnectAttempts));
     final delay = calculatedDelay > maxDelay ? maxDelay : calculatedDelay;
 
     debugPrint(
@@ -134,12 +138,14 @@ class HKOWarningsProvider {
     typhoonHttpClient.fetchTyphoonFeed().then((typhoons) {
       hkoTyphoons.value = typhoons;
       for (var typhoon in typhoons) {
-        debugPrint('HkoWarningsProvider Fetching track for typhoon ${typhoon.id}');
+        debugPrint(
+            'HkoWarningsProvider Fetching track for typhoon ${typhoon.id}');
         typhoonHttpClient.fetchTyphoonTrack("${typhoon.id}").then((track) {
           if (track != null) {
             typhoonTracks.addTyphoonTrack(typhoon.id.toString(), track);
           } else {
-            debugPrint('HkoWarningsProvider No track data for typhoon ${typhoon.id}');
+            debugPrint(
+                'HkoWarningsProvider No track data for typhoon ${typhoon.id}');
           }
         });
       }
