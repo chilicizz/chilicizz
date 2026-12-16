@@ -2,7 +2,6 @@ import 'package:chilicizz/HKO/unified_hko_tab.dart';
 import 'package:chilicizz/data/aqi_provider.dart';
 import 'package:chilicizz/data/hko_warnings_provider.dart';
 import 'package:chilicizz/config/config_controller.dart';
-import 'package:chilicizz/rss_reader.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
@@ -30,11 +29,6 @@ final List<NavRoute> routes = [
           buildFunction: (context) => const Dashboard(initial: 1),
         )
       ]),
-  NavRoute(
-    path: '/rss',
-    label: "🚧 RSS Reader",
-    buildFunction: (context) => const RSSReader(),
-  ),
 ];
 
 Future<void> main() async {
