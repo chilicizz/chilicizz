@@ -76,7 +76,7 @@ class UserAQILocations extends ChangeNotifier {
 }
 
 class AQIProvider {
-  final Uri _chatUrl;
+  final Uri _socketUrl;
   final Future<SharedPreferences> _instanceFuture = SharedPreferences.getInstance();
   final UserAQILocations aqiLocations = UserAQILocations();
   final AqiDataModel aqiDataModel = AqiDataModel();
@@ -88,8 +88,8 @@ class AQIProvider {
   int _reconnectAttempts = 0;
   bool _disposed = false;
 
-  AQIProvider(this._chatUrl) {
-    debugPrint('AQIProvider initialized with URL: $_chatUrl');
+  AQIProvider(this._socketUrl) {
+    debugPrint('AQIProvider initialized with URL: $_socketUrl');
     // Add listener before loading state to ensure initial value is saved
     aqiLocations.addListener(() {
       debugPrint('Saving AQI locations: ${aqiLocations.locations}');
@@ -144,10 +144,10 @@ class AQIProvider {
 
   void _connect() {
     if (_disposed) return;
-    debugPrint('AQIProvider connecting to WebSocket to $_chatUrl...');
+    debugPrint('AQIProvider connecting to WebSocket to $_socketUrl...');
 
     try {
-      _channel = WebSocketChannel.connect(_chatUrl);
+      _channel = WebSocketChannel.connect(_socketUrl);
 
       // Mark as connecting (ready to send messages even if first message hasn't arrived yet)
       isConnected.value = true;

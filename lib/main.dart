@@ -1,7 +1,5 @@
 import 'package:chilicizz/HKO/unified_hko_tab.dart';
 import 'package:chilicizz/data/aqi_provider.dart';
-import 'package:chilicizz/Chat/chat.dart';
-import 'package:chilicizz/data/chat_provider.dart';
 import 'package:chilicizz/data/hko_warnings_provider.dart';
 import 'package:chilicizz/config/config_controller.dart';
 import 'package:chilicizz/rss_reader.dart';
@@ -33,11 +31,6 @@ final List<NavRoute> routes = [
         )
       ]),
   NavRoute(
-    path: '/chat',
-    label: "🚧 Chat",
-    buildFunction: (context) => const ChatScreen(title: "Chat"),
-  ),
-  NavRoute(
     path: '/rss',
     label: "🚧 RSS Reader",
     buildFunction: (context) => const RSSReader(),
@@ -62,7 +55,6 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider(create: (context) => ConfigController()),
-        Provider(create: (context) => ChatProvider(Uri.parse(dotenv.env['chatUrl']!))),
         Provider(
           create: (context) => HKOWarningsProvider(Uri.parse(dotenv.env['warningsUrl']!),
               dotenv.env['hkoTyphoonUrl']!, dotenv.env['hkoTyphoonBase']!),
